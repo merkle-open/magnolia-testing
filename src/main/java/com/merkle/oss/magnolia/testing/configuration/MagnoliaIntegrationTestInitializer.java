@@ -33,14 +33,10 @@ import java.util.logging.LogManager;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.slf4j.bridge.SLF4JBridgeHandler;
-
-import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletException;
-
 import org.apache.commons.lang3.time.StopWatch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.bridge.SLF4JBridgeHandler;
 
 import com.google.inject.CreationException;
 import com.google.inject.Stage;
@@ -51,6 +47,9 @@ import com.merkle.oss.magnolia.testing.module.TestServerConfigurationProvider;
 import com.merkle.oss.magnolia.testing.properties.IntegrationTestMagnoliaConfigurationProperties;
 import com.merkle.oss.magnolia.testing.servlet.MockFilterChain;
 import com.merkle.oss.magnolia.testing.servlet.ServletContextProvider;
+
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
 
 public class MagnoliaIntegrationTestInitializer {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -136,6 +135,7 @@ public class MagnoliaIntegrationTestInitializer {
         builder.withConfiguration(config);
         builder.inStage(Stage.PRODUCTION);
         builder.exposeGlobally();
+        builder.withScope("platform");
         return builder.build();
     }
 
@@ -154,6 +154,7 @@ public class MagnoliaIntegrationTestInitializer {
         builder.withConfiguration(config);
         builder.withParent(parent);
         builder.exposeGlobally();
+        builder.withScope("system");
         return builder.build();
     }
 
@@ -170,6 +171,7 @@ public class MagnoliaIntegrationTestInitializer {
         builder.withConfiguration(config);
         builder.withParent((GuiceComponentProvider) Components.getComponentProvider());
         builder.exposeGlobally();
+        builder.withScope("main");
         return builder.build();
     }
 
