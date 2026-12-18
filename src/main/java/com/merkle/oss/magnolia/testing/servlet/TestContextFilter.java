@@ -23,6 +23,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import com.google.inject.Inject;
 
+//original context filter releases the context in finally block. This is an issue since we run tests after
 public class TestContextFilter extends ContextFilter {
     private final WebContextFactory webContextFactory;
     private ServletContext servletContext;
@@ -40,15 +41,9 @@ public class TestContextFilter extends ContextFilter {
 
     @Override
     public void doFilter(final HttpServletRequest request, final HttpServletResponse response, final FilterChain chain) throws IOException, ServletException {
-        // This filter can be invoked multiple times. The first time it's called it initializes the MgnlContext. On
-        // subsequent invocations it only pushes the request and response objects on the stack in WebContext. The
-        // multiple invocations result from either dispatching a forward, an include or an error request, and also
-        // when the filter chain is reset (which happens when logging out).
-        if (!MgnlContext.hasInstance() || MgnlContext.isSystemInstance()) {
-            final WebContext webContext = webContextFactory.createWebContext(request, response, servletContext);
-            MgnlContext.setInstance(webContext);
-            webContext.push(request, response);
-        }
+        final WebContext webContext = webContextFactory.createWebContext(request, response, servletContext);
+        MgnlContext.setInstance(webContext);
+        webContext.push(request, response);
         chain.doFilter(request, response);
     }
 
