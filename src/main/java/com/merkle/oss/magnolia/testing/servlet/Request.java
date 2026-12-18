@@ -14,7 +14,7 @@ import java.lang.annotation.Target;
 public @interface Request {
 	String requestURI() default "/mock-uri";
 	String servletPath() default "/mock-uri";
-	String contextPath() default "/";
+	String contextPath() default "";
 	String requestURL() default "https://mock-domain.com/mock-uri";
 	String remoteAddr() default "127.0.0.1";
 	HttpMethod method() default HttpMethod.GET;
