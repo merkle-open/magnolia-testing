@@ -1,7 +1,7 @@
 package com.merkle.oss.magnolia.testing;
 
 import static io.smallrye.common.constraint.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 import info.magnolia.cms.security.User;
 import info.magnolia.context.MgnlContext;
@@ -98,5 +98,20 @@ class SampleIntegrationTest {
 
         final User user = MgnlContext.getUser(); //since Authorization is also a header test this as well
         assertEquals("tester", user.getName());
+    }
+
+    @Test
+    void attributes() {
+        final HttpServletRequest request = MgnlContext.getWebContext().getRequest();
+        assertFalse(Set.copyOf(Collections.list(request.getAttributeNames())).contains("someKey"));
+        assertNull(request.getAttribute("someKey"));
+
+        request.setAttribute("someKey", 42);
+        assertTrue(Set.copyOf(Collections.list(request.getAttributeNames())).contains("someKey"));
+        assertEquals(42, request.getAttribute("someKey"));
+
+        request.removeAttribute("someKey");
+        assertFalse(Set.copyOf(Collections.list(request.getAttributeNames())).contains("someKey"));
+        assertNull(request.getAttribute("someKey"));
     }
 }

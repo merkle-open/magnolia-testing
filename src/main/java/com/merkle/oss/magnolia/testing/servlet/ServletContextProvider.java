@@ -3,6 +3,8 @@ package com.merkle.oss.magnolia.testing.servlet;
 import java.net.URL;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -62,6 +64,20 @@ public class ServletContextProvider implements Provider<ServletContext> {
         final HttpSession session = Mockito.mock(HttpSession.class);
         Mockito.doReturn(session).when(mock).getSession(Mockito.anyBoolean());
         Mockito.doReturn(session).when(mock).getSession();
+
+        final Map<String, Object> attributes = new HashMap<>();
+        Mockito.doAnswer(invocation ->
+                attributes.put(invocation.getArgument(0), invocation.getArgument(1))
+        ).when(mock).setAttribute(Mockito.anyString(), Mockito.any());
+        Mockito.doAnswer(invocation ->
+                attributes.remove((String) invocation.getArgument(0))
+        ).when(mock).removeAttribute(Mockito.anyString());
+        Mockito.doAnswer(invocation ->
+                Collections.enumeration(attributes.keySet())
+        ).when(mock).getAttributeNames();
+        Mockito.doAnswer(invocation ->
+                attributes.get((String) invocation.getArgument(0))
+        ).when(mock).getAttribute(Mockito.anyString());
         return mock;
     }
 
@@ -75,7 +91,6 @@ public class ServletContextProvider implements Provider<ServletContext> {
     }
 
     public HttpServletResponse getResponse() {
-        final HttpServletResponse mock = Mockito.mock(HttpServletResponse.class);
-        return mock;
+        return Mockito.mock(HttpServletResponse.class);
     }
 }
