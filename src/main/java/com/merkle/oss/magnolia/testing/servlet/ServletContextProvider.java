@@ -47,7 +47,7 @@ public class ServletContextProvider implements Provider<ServletContext> {
     }
 
     public HttpServletRequest getRequest() {
-        final HttpServletRequest mock = Mockito.mock(HttpServletRequest.class);
+        final HttpServletRequest mock = Mockito.mock(HttpServletRequest.class, Mockito.CALLS_REAL_METHODS);
         Mockito.doAnswer(invocation -> request.remoteAddr()).when(mock).getRemoteAddr();
         Mockito.doAnswer(invocation -> request.requestURI()).when(mock).getRequestURI();
         Mockito.doAnswer(invocation -> request.servletPath()).when(mock).getServletPath();
