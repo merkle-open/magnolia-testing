@@ -32,7 +32,7 @@ public class MagnoliaIntegrationBeforeAllTestExtension implements BeforeAllCallb
 	@Override
 	public void beforeEach(final ExtensionContext testContext) throws Exception {
 		final Context.TestContextWrapper context = new Context.TestContextWrapper(testContext);
-		magnoliaIntegrationTestInitializer.executeFilterChain(context);
 		new RepositoryUtil().load(context);
+		magnoliaIntegrationTestInitializer.executeFilterChain(context);
 	}
 }

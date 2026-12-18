@@ -18,8 +18,8 @@ public class MagnoliaIntegrationTestExtension implements BeforeEachCallback, Aft
 			magnoliaIntegrationTestInitializer.init(context);
 			magnoliaIntegrationTestInitializer.start();
 		}
-		magnoliaIntegrationTestInitializer.executeFilterChain(context);
 		new RepositoryUtil().load(context);
+		magnoliaIntegrationTestInitializer.executeFilterChain(context);
 	}
 
 	@Override
