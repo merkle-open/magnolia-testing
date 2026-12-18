@@ -20,6 +20,7 @@ public @interface Request {
 	HttpMethod method() default HttpMethod.GET;
 	User user() default @User(username = "superuser", password = "superuser");
 	Header[] headers() default {};
+	Parameter[] parameters() default {};
 
 	@interface Header {
 		String key();
@@ -29,5 +30,10 @@ public @interface Request {
 	@interface User {
 		String username();
 		String password();
+	}
+
+	@interface Parameter {
+		String key();
+		String value();
 	}
 }

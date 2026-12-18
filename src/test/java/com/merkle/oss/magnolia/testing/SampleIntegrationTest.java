@@ -9,6 +9,7 @@ import info.magnolia.objectfactory.Components;
 import info.magnolia.repository.RepositoryConstants;
 
 import java.util.Collections;
+import java.util.Map;
 import java.util.Set;
 
 import javax.jcr.Node;
@@ -113,5 +114,24 @@ class SampleIntegrationTest {
         request.removeAttribute("someKey");
         assertFalse(Set.copyOf(Collections.list(request.getAttributeNames())).contains("someKey"));
         assertNull(request.getAttribute("someKey"));
+    }
+
+    @Request(parameters = {
+            @Request.Parameter(key = "someKey", value = "someValue"),
+            @Request.Parameter(key = "someOtherKey", value = "someValue"),
+            @Request.Parameter(key = "someOtherKey", value = "someValue2")
+    })
+    @Test
+    void customParameter() {
+        final HttpServletRequest request = MgnlContext.getWebContext().getRequest();
+        assertEquals("someValue", request.getParameter("someKey"));
+        assertEquals("someValue", request.getParameter("someOtherKey"));
+        assertEquals(Set.of("someValue", "someValue2"), Set.of(request.getParameterValues("someOtherKey")));
+
+        assertEquals(Set.of("someKey", "someOtherKey"), Set.copyOf(Collections.list(request.getParameterNames())));
+        final Map<String, String[]> parameterMap = request.getParameterMap();
+        assertEquals(Set.of("someKey", "someOtherKey"), parameterMap.keySet());
+        assertArrayEquals(new String[]{"someValue"}, parameterMap.get("someKey"));
+        assertArrayEquals(new String[]{"someValue", "someValue2"}, parameterMap.get("someOtherKey"));
     }
 }

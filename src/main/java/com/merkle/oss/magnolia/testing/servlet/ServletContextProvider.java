@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -53,6 +54,11 @@ public class ServletContextProvider implements Provider<ServletContext> {
         Mockito.doAnswer(invocation -> request.contextPath()).when(mock).getContextPath();
         Mockito.doAnswer(invocation -> new StringBuffer(request.requestURL())).when(mock).getRequestURL();
         Mockito.doAnswer(invocation -> request.method().toString()).when(mock).getMethod();
+        final HttpSession session = Mockito.mock(HttpSession.class);
+        Mockito.doReturn(session).when(mock).getSession(Mockito.anyBoolean());
+        Mockito.doReturn(session).when(mock).getSession();
+
+        //header
         Mockito.doAnswer(invocation -> {
             final String key = invocation.getArgument(0);
             return streamHeaders(key).findFirst().orElse(null);
@@ -61,10 +67,25 @@ public class ServletContextProvider implements Provider<ServletContext> {
             final String key = invocation.getArgument(0);
             return Collections.enumeration(streamHeaders(key).collect(Collectors.toSet()));
         }).when(mock).getHeaders(Mockito.anyString());
-        final HttpSession session = Mockito.mock(HttpSession.class);
-        Mockito.doReturn(session).when(mock).getSession(Mockito.anyBoolean());
-        Mockito.doReturn(session).when(mock).getSession();
 
+        //parameter
+        Mockito.doReturn(Collections.enumeration(Stream.of(request.parameters()).map(Request.Parameter::key).toList())).when(mock).getParameterNames();
+        Mockito.doAnswer(invocation -> {
+            final String key = invocation.getArgument(0);
+            return streamParameters(key).toArray(String[]::new);
+        }).when(mock).getParameterValues(Mockito.anyString());
+        Mockito.doAnswer(invocation -> {
+            final String key = invocation.getArgument(0);
+            return streamParameters(key).findFirst().orElse(null);
+        }).when(mock).getParameter(Mockito.anyString());
+        Mockito.doAnswer(invocation ->
+                Stream.of(request.parameters())
+                        .map(Request.Parameter::key)
+                        .distinct()
+                        .collect(Collectors.toMap(Function.identity(), key -> streamParameters(key).toArray(String[]::new)))
+        ).when(mock).getParameterMap();
+
+        //attribute
         final Map<String, Object> attributes = new HashMap<>();
         Mockito.doAnswer(invocation ->
                 attributes.put(invocation.getArgument(0), invocation.getArgument(1))
@@ -88,6 +109,11 @@ public class ServletContextProvider implements Provider<ServletContext> {
         return Stream.of(request.headers())
                 .filter(header -> Strings.CS.equals(key, header.key()))
                 .map(Request.Header::value);
+    }
+    private Stream<String> streamParameters(final String key) {
+        return Stream.of(request.parameters())
+                .filter(header -> Strings.CS.equals(key, header.key()))
+                .map(Request.Parameter::value);
     }
 
     public HttpServletResponse getResponse() {
